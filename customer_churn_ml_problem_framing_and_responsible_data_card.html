@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customer Churn — ML Problem Framing & Responsible Data Card</title>
+<style>
+:root{--ink:#172033;--muted:#596579;--line:#dce3ec;--panel:#f4f7fb;--blue:#2457a7;--amber:#fff4dc}
+*{box-sizing:border-box}body{margin:0;background:#eef2f6;color:var(--ink);font:15px/1.65 Arial,sans-serif}
+main{max-width:980px;margin:28px auto;padding:0 16px}.sheet{background:#fff;border:1px solid var(--line);border-radius:16px;padding:34px;box-shadow:0 8px 26px #18243a12}
+.kicker{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--blue);font-weight:bold}
+h1{font-size:30px;line-height:1.2;margin:8px 0}h2{font-size:20px;margin:28px 0 8px;border-bottom:1px solid var(--line);padding-bottom:6px}
+h3{font-size:16px;margin:16px 0 4px}p{margin:8px 0}.muted{color:var(--muted)}
+.note{background:var(--amber);border-left:4px solid #d39a26;border-radius:8px;padding:12px 15px;margin:18px 0}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}.metric{background:var(--panel);padding:13px;border-radius:10px}.metric b{display:block;font-size:23px}
+table{width:100%;border-collapse:collapse;margin:10px 0}th,td{text-align:left;padding:9px;border-bottom:1px solid var(--line);vertical-align:top}th{background:var(--panel)}
+code{background:#f0f3f7;padding:1px 4px;border-radius:4px}ul,ol{padding-left:22px}
+footer{border-top:1px solid var(--line);margin-top:28px;padding-top:14px;color:var(--muted);font-size:13px}
+@media(max-width:700px){.sheet{padding:20px}.grid{grid-template-columns:repeat(2,1fr)}h1{font-size:25px}}
+@media print{body{background:white}.sheet{box-shadow:none;border:0}main{margin:0;max-width:none}}
+</style></head>
+<body><main><article class="sheet">
+<div class="kicker">Machine learning task · Responsible data documentation</div>
+<h1>Customer Churn: ML Problem Framing & Responsible Data Card</h1>
+<p class="muted">Prepared from the supplied <code>customer-churn-training (2).csv</code> dataset.</p>
+
+<div class="note"><b>Scope and evidence note:</b> The supplied CSV contains 12 customer records and 7 fields. The other uploaded HTML file is a RabTech Academy internship webpage, not a data-card template. This report therefore provides a standalone task deliverable. Dataset owner, provenance, collection period, and whether the data is real or synthetic were not documented, so they are explicitly marked unknown.</div>
+
+<h2>Part A — ML Problem Framing</h2>
+<h3>1. Problem statement</h3>
+<p>Frame the task as predicting whether a customer will churn, using the customer information available before a defined prediction date. The goal is to identify customers who may need support or retention outreach, so a human team can review appropriate assistance.</p>
+<h3>2. ML task and target</h3>
+<table><tbody>
+<tr><th>ML task</th><td>Supervised binary classification</td></tr>
+<tr><th>Target column</th><td><code>churned</code></td></tr>
+<tr><th>Target values</th><td><code>1</code> = labelled churned; <code>0</code> = labelled not churned. The dataset does not define the business event or time window for this label.</td></tr>
+<tr><th>Unit of prediction</th><td>One customer record</td></tr>
+<tr><th>Intended output</th><td>A churn-risk score or predicted class, used only to support human review—not an automatic customer decision.</td></tr>
+</tbody></table>
+<h3>3. Candidate input features</h3>
+<ul>
+<li><code>tenure_months</code> — customer tenure in months</li>
+<li><code>support_tickets</code> — recorded support-ticket count</li>
+<li><code>monthly_spend_inr</code> — monthly spend in INR</li>
+<li><code>last_login_days</code> — days since last login</li>
+<li><code>plan_type</code> — Basic, Standard, or Pro</li>
+</ul>
+<p><code>customer_id</code> should be excluded from model features because it is an identifier, not a meaningful customer-behaviour signal. Encode <code>plan_type</code> appropriately if a model is later trained.</p>
+<h3>4. Prediction point and label definition to confirm</h3>
+<p>Before modelling, the data owner must define when a prediction is made and what future period counts as churn—for example, cancellation within a specified period after the prediction date. The current file contains no timestamps or label-window definition, so a valid prediction timeline cannot yet be confirmed.</p>
+<h3>5. Intended users and action</h3>
+<p>Potential users are customer-support or retention teams. A model could help prioritise a review queue. Any outreach should be helpful and non-punitive, with human review and a way for customers to correct inaccurate information.</p>
+<h3>6. Success measures</h3>
+<ul>
+<li><b>Precision:</b> Of customers flagged as likely to churn, how many actually churn?</li>
+<li><b>Recall:</b> Of customers who churn, how many were identified?</li>
+<li><b>F1-score:</b> A balance between precision and recall.</li>
+<li><b>PR-AUC:</b> Useful when positive and negative classes are imbalanced.</li>
+<li><b>Operational measure:</b> Whether reviewed, appropriate retention support improves customer outcomes without creating unfair or unwanted treatment.</li>
+</ul>
+<p>Choose a threshold based on the cost of missed churn versus unnecessary outreach. Do not use accuracy alone.</p>
+<h3>7. Feasibility and modelling decision</h3>
+<div class="note"><b>Do not claim a reliable trained model from this file.</b> There are only 12 rows (5 churned and 7 not churned). This is far too small for a dependable train/test evaluation or generalisation claim. Use it for problem framing and exploratory learning only. Obtain a substantially larger, representative, time-stamped dataset before training or deployment.</div>
+
+<h2>Part B — Responsible Data Card</h2>
+<h3>1. Dataset summary</h3>
+<div class="grid">
+<div class="metric"><b>12</b><span class="muted">customer records</span></div>
+<div class="metric"><b>7</b><span class="muted">columns</span></div>
+<div class="metric"><b>5</b><span class="muted">churned labels</span></div>
+<div class="metric"><b>41.7%</b><span class="muted">observed churn share</span></div>
+</div>
+<p>Seven records are labelled 0 (not churned) and five are labelled 1 (churned). The 41.7% share describes only these 12 rows and is not a population churn estimate.</p>
+
+<h3>2. Field descriptions</h3>
+<table><thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead><tbody>
+<tr><td><code>customer_id</code></td><td>Text</td><td>Customer identifier, e.g. C001. Whether it is pseudonymous or unique beyond this file is unknown.</td></tr>
+<tr><td><code>tenure_months</code></td><td>Integer</td><td>Customer tenure in months.</td></tr>
+<tr><td><code>support_tickets</code></td><td>Integer</td><td>Recorded number of support tickets.</td></tr>
+<tr><td><code>monthly_spend_inr</code></td><td>Integer</td><td>Monthly spend in Indian rupees.</td></tr>
+<tr><td><code>last_login_days</code></td><td>Integer</td><td>Days since last login, as indicated by the field name.</td></tr>
+<tr><td><code>plan_type</code></td><td>Category</td><td>Plan category: Basic, Standard, or Pro.</td></tr>
+<tr><td><code>churned</code></td><td>Binary integer</td><td>Target label: 0 or 1. Exact business definition and observation window are not supplied.</td></tr>
+</tbody></table>
+
+<h3>3. Data quality checks</h3>
+<ul>
+<li>12 rows and 7 columns loaded successfully.</li>
+<li>No missing values were found in any column.</li>
+<li>No exact duplicate rows were found; no duplicate <code>customer_id</code> values were found.</li>
+<li>Numeric ranges: tenure 1–30 months; support tickets 0–5; monthly spend ₹499–₹1,499; days since login 1–30.</li>
+<li>These checks do not establish that values are accurate, current, or representative.</li>
+</ul>
+
+<h3>4. Descriptive patterns</h3>
+<table><thead><tr><th>Label group</th><th>Count</th><th>Avg. tenure</th><th>Avg. tickets</th><th>Avg. monthly spend</th><th>Avg. days since login</th></tr></thead><tbody>
+<tr><td>Not churned (0)</td><td>7</td><td>17.9 months</td><td>1.1</td><td>₹1,127.57</td><td>3.7 days</td></tr>
+<tr><td>Churned (1)</td><td>5</td><td>4.2 months</td><td>3.8</td><td>₹619.00</td><td>18.8 days</td></tr>
+</tbody></table>
+<p>In this small sample, churn-labelled records have lower average tenure and spend, more support tickets, and more days since login. These are descriptive associations only; they do not show that any feature causes churn.</p>
+<p>All five Basic-plan records are labelled churned, while the three Pro and four Standard records are labelled not churned. These tiny group counts are unstable and must not be treated as evidence that plan type causes churn or as a basis for pricing or service decisions.</p>
+
+<h3>5. Population, provenance, and collection</h3>
+<table><tbody>
+<tr><th>Population represented</th><td>Customer records; organisation, product, geography, and sampling frame are unknown.</td></tr>
+<tr><th>Source / owner</th><td>Not provided.</td></tr>
+<tr><th>Collection method</th><td>Unknown; no source-system or collection-process documentation supplied.</td></tr>
+<tr><th>Collection period</th><td>Unknown; no dates or observation window in the CSV.</td></tr>
+<tr><th>Real or synthetic?</th><td>Not stated. Do not assume either.</td></tr>
+<tr><th>Original purpose</th><td>Filename identifies it as a customer-churn training dataset; further purpose is undocumented.</td></tr>
+</tbody></table>
+
+<h3>6. Privacy and security</h3>
+<p>The file contains a customer identifier and behavioural/commercial attributes. It does not visibly contain names, phone numbers, email addresses, or street addresses. The identifier's status is unknown, and combinations of attributes may still be linkable to other data.</p>
+<ul>
+<li>Treat the file as potentially confidential until the data owner confirms its classification.</li>
+<li>Do not attempt to identify customers or link records to external datasets.</li>
+<li>Limit access and sharing; remove identifiers when they are not needed.</li>
+<li>Confirm the lawful basis, consent or notice requirements, retention period, and deletion process with the data owner.</li>
+</ul>
+
+<h3>7. Bias, fairness, and limitations</h3>
+<ul>
+<li>The sample is extremely small and its representativeness is unknown.</li>
+<li>Churn is not operationally defined; the target may be inconsistent or ambiguous.</li>
+<li>Feature timestamps are absent. Confirm all predictors are measured before the prediction point to prevent target leakage.</li>
+<li>No demographic or other protected-group information is supplied, so fairness across such groups cannot be assessed from this file.</li>
+<li>Plan-level patterns are based on very small groups and could reflect sampling artefacts.</li>
+<li>Results may not transfer to other products, customer populations, or time periods.</li>
+</ul>
+
+<h3>8. Appropriate and inappropriate uses</h3>
+<p><b>Appropriate:</b> classroom exercises in data cleaning, exploratory analysis, visualisation, binary-classification problem framing, and discussion of responsible ML.</p>
+<p><b>Inappropriate:</b> production churn prediction, automated cancellation or denial of service, individual pricing decisions, customer ranking for punitive treatment, or claims about the wider customer population.</p>
+
+<h3>9. Safeguards and next steps</h3>
+<ol>
+<li>Obtain written documentation of dataset owner, source, collection method, dates, population, and real/synthetic status.</li>
+<li>Define churn precisely, including the event and time window; establish a prediction date.</li>
+<li>Confirm features are available before that prediction date and remove leakage.</li>
+<li>Acquire a much larger, representative dataset and use a time-aware validation strategy where appropriate.</li>
+<li>Evaluate precision, recall, F1, PR-AUC, calibration, and subgroup error rates where lawful and sufficiently sampled.</li>
+<li>Keep human oversight, provide a correction/appeal path, monitor drift, and reassess impacts before deployment.</li>
+</ol>
+
+<h2>Conclusion</h2>
+<p>The supplied file is suitable for a small educational exercise in customer-churn problem framing and responsible data documentation. It is not sufficient to build, validate, or deploy a reliable churn model. The most important next steps are to clarify the churn label and data provenance, obtain a larger time-stamped dataset, and establish privacy and fairness safeguards.</p>
+
+<footer><b>Source:</b> <code>customer-churn-training (2).csv</code> supplied for this task. All counts and descriptive statistics above were calculated from its 12 records. Unknown information is not inferred. This educational report is not a legal compliance certification.</footer>
+</article></main></body></html>
